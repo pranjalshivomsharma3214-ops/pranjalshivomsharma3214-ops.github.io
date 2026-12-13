@@ -6,32 +6,44 @@ window.KAAMKIT_ADS = { adsenseClient: "", bannerSlot: "", videoVastTag: "" };
 
 // Adsterra placements supplied by the site owner.
 (function loadAdsterraPlacements() {
+  function loadScript(src, parent, attrs) {
+    const script = document.createElement("script");
+    Object.entries(attrs || {}).forEach(([key, value]) => script.setAttribute(key, value));
+    script.src = src;
+    parent.appendChild(script);
+  }
+
+  // Native banner: create the target container BEFORE loading the provider script.
   const nativeHost = document.getElementById("nativeAd");
   if (nativeHost) {
-    const nativeScript = document.createElement("script");
-    nativeScript.async = true;
-    nativeScript.fetchPriority = "high";
-    nativeScript.setAttribute("data-cfasync", "false");
-    nativeScript.src = "https://bauval.org/21/1face2811f7fdce60a74926cd6e49ab2";
-    nativeHost.appendChild(nativeScript);
     const nativeContainer = document.createElement("div");
     nativeContainer.id = "container-1face2811f7fdce60a74926cd6e49ab2";
     nativeHost.appendChild(nativeContainer);
+    loadScript("https://bauval.org/21/1face2811f7fdce60a74926cd6e49ab2", nativeHost, {
+      async: "",
+      fetchpriority: "high",
+      "data-cfasync": "false"
+    });
   }
 
+  // 320x50 banner: expose atOptions globally before loading its script.
   const stickyHost = document.getElementById("stickyAd");
   if (stickyHost) {
     stickyHost.hidden = false;
     stickyHost.classList.add("adsterra-sticky");
-    const options = document.createElement("script");
-    options.textContent = "atOptions = {'key':'8a8d1f07ced2e40592ea56c5cfca24ab','format':'iframe','height':50,'width':320,'params':{}};";
-    stickyHost.appendChild(options);
-    const bannerScript = document.createElement("script");
-    bannerScript.setAttribute("data-cfasync", "false");
-    bannerScript.src = "https://bauval.org/22/8a8d1f07ced2e40592ea56c5cfca24ab";
-    stickyHost.appendChild(bannerScript);
+    window.atOptions = {
+      key: "8a8d1f07ced2e40592ea56c5cfca24ab",
+      format: "iframe",
+      height: 50,
+      width: 320,
+      params: {}
+    };
+    loadScript("https://bauval.org/22/8a8d1f07ced2e40592ea56c5cfca24ab", stickyHost, {
+      "data-cfasync": "false"
+    });
   }
 })();
+
 (function () {
   const cfg = window.KAAMKIT_ADS;
   const validClient = /^ca-pub-\d{16}$/.test(cfg.adsenseClient || "");
