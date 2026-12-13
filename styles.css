@@ -28,3 +28,5 @@ body[data-theme="midnight"] .tool-card{background:linear-gradient(145deg,#112638
 .video-ad-shell video{width:100%;max-height:220px;background:#000;border-radius:12px}
 
 .ad-slot-native{min-height:90px;display:flex;align-items:center;justify-content:center;overflow:hidden}.sticky-ad.adsterra-sticky{display:flex;align-items:center;justify-content:center;min-height:60px;padding:5px;overflow:hidden}.sticky-ad.adsterra-sticky iframe{max-width:100%}body{padding-bottom:65px}
+
+.ad-slot-native{min-height:100px;display:flex;align-items:center;justify-content:center;overflow:hidden}.sticky-ad.adsterra-sticky{display:flex;align-items:center;justify-content:center;min-height:60px;padding:5px;overflow:hidden}.sticky-ad.adsterra-sticky iframe{max-width:100%;border:0}body{padding-bottom:65px}
