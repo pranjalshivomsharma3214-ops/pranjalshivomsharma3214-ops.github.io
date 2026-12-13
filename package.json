@@ -4,13 +4,15 @@
   "private": true,
   "description": "KaamKit Android wrapper build",
   "scripts": {
-    "build:web": "mkdir -p www && cp index.html styles.css app.js ads.js manifest.webmanifest sw.js about.html privacy.html terms.html contact.html www/"
+    "build:web": "mkdir -p www && cp index.html styles.css app.js ads.js manifest.webmanifest sw.js about.html privacy.html terms.html contact.html www/ && esbuild admob-entry.js --bundle --platform=browser --format=iife --outfile=www/admob.bundle.js"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.3",
-    "@capacitor/core": "^7.4.3"
+    "@capacitor/core": "^7.4.3",
+    "@capacitor-community/admob": "7.0.3"
   },
   "devDependencies": {
-    "@capacitor/cli": "^7.4.3"
+    "@capacitor/cli": "^7.4.3",
+    "esbuild": "^0.25.0"
   }
 }
