@@ -1,4 +1,5 @@
 const $=s=>document.querySelector(s),panel=$('#toolPanel'),workspace=$('#workspace');let lang='en';
+const namesHi={"qr":"QR कोड बनाएं","age":"उम्र कैलकुलेटर","percent":"प्रतिशत कैलकुलेटर","emi":"EMI कैलकुलेटर","caption":"बायो और कैप्शन आइडिया","resume":"रिज्यूमे ड्राफ्ट","image":"इमेज जानकारी","text":"टेक्स्ट फॉर्मेटर","words":"शब्द गिनें","password":"पासवर्ड जनरेटर","gst":"GST कैलकुलेटर","discount":"डिस्काउंट कैलकुलेटर","unit":"यूनिट कन्वर्टर","json":"JSON फॉर्मेटर","url":"URL एन्कोडर","color":"कलर पिकर","dateDiff":"तारीखों का अंतर","bmi":"BMI कैलकुलेटर","tip":"टिप कैलकुलेटर","random":"रैंडम पिकर","slug":"URL स्लग मेकर","case":"अतिरिक्त स्पेस हटाएं"};
 const names={qr:'QR Code Maker',age:'Age Calculator',percent:'Percentage Calculator',emi:'EMI Calculator',caption:'Bio & Caption Ideas',resume:'Resume Draft',image:'Image Info',text:'Text Formatter',words:'Word Counter',password:'Password Generator',gst:'GST Calculator',discount:'Discount Calculator',unit:'Unit Converter',json:'JSON Formatter',url:'URL Encoder',color:'Color Picker',dateDiff:'Date Difference',bmi:'BMI Calculator',tip:'Tip Calculator',random:'Random Picker',slug:'URL Slug Maker',case:'Remove Extra Spaces'};
 function f(label,ph,type='text',id='v'){return '<label class="field">'+label+'<input id="'+id+'" type="'+type+'" placeholder="'+ph+'"></label>'}
 function openTool(k){
@@ -24,7 +25,7 @@ function openTool(k){
  if(k==='tip')body=f('Bill amount','1000','number')+f('Tip (%)','10','number','v2')+f('People','2','number','v3')+'<button class="primary" id="go">Split bill</button><div class="result" id="out"></div>';
  if(k==='random')body='<label class="field">Names or items (one per line)<textarea id="v"></textarea></label><button class="primary" id="go">Pick one</button><div class="result" id="out"></div>';
  if(k==='slug')body=f('Title','My awesome page')+'<button class="primary" id="go">Create slug</button><div class="result" id="out"></div>';
- panel.innerHTML='<div class="tool-panel"><h2>'+names[k]+'</h2><p>Simple, useful and free.</p>'+body+'</div>';
+ panel.innerHTML='<div class="tool-panel"><h2>'+(lang==='hi'?(namesHi[k]||names[k]):names[k])+'</h2><p>Simple, useful and free.</p>'+body+'</div>';
  workspace.hidden=false;$('#toolsGrid').hidden=true;$('.section-heading').hidden=true;workspace.scrollIntoView({behavior:'smooth'});
  let v=$('#v'),v2=$('#v2'),v3=$('#v3'),v4=$('#v4'),out=$('#out');
  if(k==='image')v.onchange=()=>{let file=v.files[0];if(file){let im=new Image();im.onload=()=>out.textContent='Name: '+file.name+'\nDimensions: '+im.width+' × '+im.height+' px\nSize: '+(file.size/1024).toFixed(1)+' KB';im.src=URL.createObjectURL(file)}};
@@ -57,5 +58,5 @@ document.querySelectorAll('.tool-card').forEach(c=>c.onclick=()=>openTool(c.data
 $('#backBtn').onclick=()=>{workspace.hidden=true;$('#toolsGrid').hidden=false;$('.section-heading').hidden=false};
 $('#searchInput').oninput=e=>{let q=e.target.value.toLowerCase();document.querySelectorAll('.tool-card').forEach(c=>c.hidden=!c.innerText.toLowerCase().includes(q))};
 $('#themeToggle').onclick=()=>document.body.classList.toggle('light');
-$('#langToggle').onclick=()=>{lang=lang==='en'?'hi':'en';$('#langToggle').textContent=lang==='en'?'हिन्दी':'English';document.querySelectorAll('[data-en]').forEach(e=>e.innerHTML=e.dataset[lang])};
+$('#langToggle').onclick=()=>{lang=lang==='en'?'hi':'en';$('#langToggle').textContent=lang==='en'?'हिन्दी':'English';document.querySelectorAll('[data-en]').forEach(e=>e.innerHTML=e.dataset[lang]);$('#searchInput').placeholder=$('#searchInput').dataset[lang+'Placeholder']||'Search tools...';$('#backBtn').textContent=lang==='hi'?'← सभी टूल':'← All tools';let open=panel.querySelector('h2');if(open){let k=Object.keys(names).find(key=>names[key]===open.textContent||namesHi[key]===open.textContent);if(k)open.textContent=lang==='hi'?namesHi[k]:names[k]}};
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
