@@ -17,11 +17,15 @@ async function initialize() {
   if (initPromise) return initPromise;
   initPromise = (async () => {
     try {
-      await AdMob.initialize();
-      const consent = await AdMob.requestConsentInfo();
+      let consent = await AdMob.requestConsentInfo();
       if (consent.isConsentFormAvailable && consent.status === AdmobConsentStatus.REQUIRED) {
-        await AdMob.showConsentForm();
+        consent = await AdMob.showConsentForm();
       }
+      if (!consent.canRequestAds) {
+        console.info('KaamKit: ads are not requestable until consent is available.');
+        return false;
+      }
+      await AdMob.initialize();
       initialized = true;
       return true;
     } catch (error) {
