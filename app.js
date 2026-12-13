@@ -29,7 +29,7 @@ function openTool(k){
  if(k==='random')body='<label class="field">Names or items (one per line)<textarea id="v"></textarea></label><button class="primary" id="go">Pick one</button><div class="result" id="out"></div>';
  if(k==='slug')body=f('Title','My awesome page')+'<button class="primary" id="go">Create slug</button><div class="result" id="out"></div>';
  panel.innerHTML='<div class="tool-panel"><div class="tool-title-row"><h2>'+(lang==='hi'?(namesHi[k]||names[k]):names[k])+'</h2><button class="favorite-toggle" id="favoriteToggle" aria-label="Save favorite">☆ Save</button></div><p>Simple, useful and free.</p>'+body+'</div>';
- const favs=JSON.parse(localStorage.getItem('kkFav')||'[]');const favBtn=$('#favoriteToggle');const paintFav=()=>{let on=favs.includes(k);favBtn.textContent=on?'★ Saved':'☆ Save';favBtn.classList.toggle('is-favorite',on)};paintFav();favBtn.onclick=()=>{let list=JSON.parse(localStorage.getItem('kkFav')||'[]');list=list.includes(k)?list.filter(x=>x!==k):list.concat(k);localStorage.setItem('kkFav',JSON.stringify(list));paintFav()};
+ let favs=JSON.parse(localStorage.getItem('kkFav')||'[]');const favBtn=$('#favoriteToggle');const paintFav=()=>{let on=favs.includes(k);favBtn.textContent=on?'★ Saved':'☆ Save';favBtn.classList.toggle('is-favorite',on)};paintFav();favBtn.onclick=()=>{let list=JSON.parse(localStorage.getItem('kkFav')||'[]');list=list.includes(k)?list.filter(x=>x!==k):list.concat(k);localStorage.setItem('kkFav',JSON.stringify(list));favs=list;paintFav()};
  workspace.hidden=false;$('#toolsGrid').hidden=true;$('.section-heading').hidden=true;$('.tool-filters').hidden=true;
  const used=JSON.parse(localStorage.getItem('kkRecent')||'[]').filter(x=>x!==k);used.unshift(k);localStorage.setItem('kkRecent',JSON.stringify(used.slice(0,8)));workspace.scrollIntoView({behavior:'smooth'});
  let v=$('#v'),v2=$('#v2'),v3=$('#v3'),v4=$('#v4'),out=$('#out');
@@ -58,7 +58,7 @@ function openTool(k){
  if(k==='bmi'){let bmi=a/Math.pow(b/100,2);out.textContent=bmi>0?'BMI: '+bmi.toFixed(1)+'\nAdult screening range only; interpretation depends on age and other factors.':'Enter valid weight and height'}
  if(k==='tip'){if(a<0||b<0||c<1)return out.textContent='Enter valid values';let total=a*(1+b/100);out.textContent='Total with tip: ₹'+total.toFixed(2)+'\nPer person: ₹'+(total/c).toFixed(2)}
  if(k==='random'){let list=v.value.split(/\n/).map(x=>x.trim()).filter(Boolean);out.textContent=list.length?list[Math.floor(Math.random()*list.length)]:'Enter at least one item'}
- if(k==='strength'){let s=v.value,score=0;if(s.length>=12)score++;if(/[a-z]/.test(s)&&/[A-Z]/.test(s))score++;if(/\\d/.test(s))score++;if(/[^A-Za-z0-9]/.test(s))score++;out.textContent=!s?'Enter a password':(score<=1?'Weak':score===2?'Fair':score===3?'Good':'Strong')+' password\\nLength: '+s.length+' characters\\nTip: use a unique password of 12+ characters. This check runs only in your browser.';}
+ if(k==='strength'){let s=v.value,score=0;if(s.length>=12)score++;if(/[a-z]/.test(s)&&/[A-Z]/.test(s))score++;if(/\d/.test(s))score++;if(/[^A-Za-z0-9]/.test(s))score++;out.textContent=!s?'Enter a password':(score<=1?'Weak':score===2?'Fair':score===3?'Good':'Strong')+' password\\nLength: '+s.length+' characters\\nTip: use a unique password of 12+ characters. This check runs only in your browser.';}
  if(k==='slug')out.textContent=v.value.toLowerCase().trim().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')
  };
 }
