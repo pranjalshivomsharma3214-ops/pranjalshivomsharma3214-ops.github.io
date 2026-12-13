@@ -4,7 +4,7 @@
   "private": true,
   "description": "KaamKit Android wrapper build",
   "scripts": {
-    "build:web": "mkdir -p www && cp index.html styles.css app.js manifest.webmanifest sw.js about.html privacy.html terms.html contact.html www/"
+    "build:web": "mkdir -p www && cp index.html styles.css app.js ads.js manifest.webmanifest sw.js about.html privacy.html terms.html contact.html www/"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.3",
