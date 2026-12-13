@@ -13,9 +13,27 @@ window.KAAMKIT_ADS = { adsenseClient: "", bannerSlot: "", videoVastTag: "" };
     parent.appendChild(script);
   }
 
+  function revealOnlyWhenFilled(host) {
+    if (!host) return;
+    host.hidden = true;
+    const check = () => {
+      if (host.querySelector("iframe, ins, [data-ad], img")) {
+        host.hidden = false;
+        observer.disconnect();
+        return true;
+      }
+      return false;
+    };
+    const observer = new MutationObserver(check);
+    observer.observe(host, { childList: true, subtree: true, attributes: true });
+    check();
+    window.setTimeout(() => { if (!check()) host.hidden = true; observer.disconnect(); }, 15000);
+  }
+
   // Native banner: create the target container BEFORE loading the provider script.
   const nativeHost = document.getElementById("nativeAd");
   if (nativeHost) {
+    revealOnlyWhenFilled(nativeHost);
     const nativeContainer = document.createElement("div");
     nativeContainer.id = "container-1face2811f7fdce60a74926cd6e49ab2";
     nativeHost.appendChild(nativeContainer);
@@ -29,8 +47,9 @@ window.KAAMKIT_ADS = { adsenseClient: "", bannerSlot: "", videoVastTag: "" };
   // 320x50 banner: expose atOptions globally before loading its script.
   const stickyHost = document.getElementById("stickyAd");
   if (stickyHost) {
-    stickyHost.hidden = false;
+    stickyHost.hidden = true;
     stickyHost.classList.add("adsterra-sticky");
+    revealOnlyWhenFilled(stickyHost);
     window.atOptions = {
       key: "8a8d1f07ced2e40592ea56c5cfca24ab",
       format: "iframe",
