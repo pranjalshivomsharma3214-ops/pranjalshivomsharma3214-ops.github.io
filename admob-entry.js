@@ -4,12 +4,13 @@ import { AdMob, AdmobConsentStatus, BannerAdSize, BannerAdPosition } from '@capa
 const TEST_ADS = true;
 const IDS = {
   banner: TEST_ADS ? 'ca-app-pub-3940256099942544/6300978111' : 'ca-app-pub-6903707958680145/2740141451',
-  rewarded: TEST_ADS ? 'ca-app-pub-3940256099942544/5224354917' : 'ca-app-pub-6903707958680145/1365856740'
+  rewarded: TEST_ADS ? 'ca-app-pub-3940256099942544/5224354917' : 'ca-app-pub-6903707958680145/1365854917'
 };
 
 let initialized = false;
 let bannerVisible = false;
 let initPromise;
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 async function initialize() {
   if (!Capacitor.isNativePlatform() || Capacitor.getPlatform() !== 'android') return false;
@@ -17,19 +18,30 @@ async function initialize() {
   if (initPromise) return initPromise;
   initPromise = (async () => {
     try {
-      let consent = await AdMob.requestConsentInfo();
+      const consent = await AdMob.requestConsentInfo();
+      let finalConsent = consent;
       if (consent.isConsentFormAvailable && consent.status === AdmobConsentStatus.REQUIRED) {
-        consent = await AdMob.showConsentForm();
+        finalConsent = await AdMob.showConsentForm();
       }
-      if (!consent.canRequestAds) {
-        console.info('KaamKit: ads are not requestable until consent is available.');
+      if (!finalConsent.canRequestAds) {
+        console.info('KaamKit AdMob: consent does not currently allow ad requests.', finalConsent);
         return false;
       }
-      await AdMob.initialize();
-      initialized = true;
-      return true;
+      // The native Capacitor activity may need a moment to finish creating its WebView.
+      for (let attempt = 1; attempt <= 3; attempt++) {
+        try {
+          await AdMob.initialize();
+          initialized = true;
+          return true;
+        } catch (error) {
+          console.warn('KaamKit AdMob initialize attempt ' + attempt + ' failed:', error);
+          if (attempt === 3) throw error;
+          await wait(1500);
+        }
+      }
+      return false;
     } catch (error) {
-      console.warn('KaamKit AdMob setup skipped:', error);
+      console.error('KaamKit AdMob setup failed:', error);
       return false;
     } finally {
       initPromise = null;
@@ -69,23 +81,38 @@ async function showBanner() {
     bannerVisible = true;
     return true;
   } catch (error) {
-    console.warn('KaamKit banner unavailable:', error);
+    console.error('KaamKit banner request failed:', error);
     return false;
   }
 }
 
 async function showRewarded() {
-  if (!await initialize()) throw new Error('Rewarded ads are available in the Android app only.');
-  await AdMob.prepareRewardVideoAd({ adId: IDS.rewarded, isTesting: TEST_ADS });
-  const reward = await AdMob.showRewardVideoAd();
-  localStorage.setItem(AD_FREE_KEY, String(Date.now() + 30 * 60 * 1000));
-  await hideBanner();
-  return reward;
+  if (!await initialize()) throw new Error('AdMob initialization or consent is not ready. Please try again.');
+  try {
+    await AdMob.prepareRewardVideoAd({ adId: IDS.rewarded, isTesting: TEST_ADS });
+    const reward = await AdMob.showRewardVideoAd();
+    localStorage.setItem(AD_FREE_KEY, String(Date.now() + 30 * 60 * 1000));
+    await hideBanner();
+    return reward;
+  } catch (error) {
+    console.error('KaamKit rewarded video request failed:', error);
+    throw error;
+  }
 }
 
 window.KAAMKIT_ADMOB = { initialize, showBanner, showRewarded, isNative: Capacitor.isNativePlatform() };
+
+async function startAdsWhenNativeViewIsReady() {
+  // Wait until the Android activity and Capacitor WebView have settled.
+  await wait(1800);
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    const shown = await showBanner();
+    if (shown || isAdFree()) return;
+    if (attempt < 3) await wait(2500);
+  }
+}
 if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', () => { showBanner(); }, { once: true });
+  document.addEventListener('DOMContentLoaded', startAdsWhenNativeViewIsReady, { once: true });
 } else {
-  showBanner();
+  startAdsWhenNativeViewIsReady();
 }
