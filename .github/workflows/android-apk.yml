@@ -6,6 +6,9 @@ on:
       - 'index.html'
       - 'styles.css'
       - 'app.js'
+      - 'ads.js'
+      - 'admob-entry.js'
+      - 'scripts/configure-admob.cjs'
       - 'manifest.webmanifest'
       - 'sw.js'
       - 'package.json'
@@ -35,6 +38,8 @@ jobs:
         run: npm run build:web
       - name: Create Android project
         run: npx cap add android
+      - name: Configure AdMob application ID
+        run: node scripts/configure-admob.cjs
       - name: Sync Android project
         run: npx cap sync android
       - name: Build installable debug APK
