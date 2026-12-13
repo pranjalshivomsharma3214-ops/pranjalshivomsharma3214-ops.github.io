@@ -1,0 +1,8 @@
+{
+  "appId": "com.kaamkit.app",
+  "appName": "KaamKit",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
