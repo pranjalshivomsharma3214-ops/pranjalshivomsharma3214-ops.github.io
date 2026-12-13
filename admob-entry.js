@@ -34,8 +34,26 @@ async function initialize() {
   return initPromise;
 }
 
+const AD_FREE_KEY = 'kaamkit_adfree_until';
+function isAdFree() {
+  const until = Number(localStorage.getItem(AD_FREE_KEY) || 0);
+  if (until > Date.now()) return true;
+  localStorage.removeItem(AD_FREE_KEY);
+  return false;
+}
+
+async function hideBanner() {
+  if (!bannerVisible) return;
+  try {
+    await AdMob.hideBanner();
+    bannerVisible = false;
+  } catch (error) {
+    console.warn('KaamKit banner hide failed:', error);
+  }
+}
+
 async function showBanner() {
-  if (!await initialize() || bannerVisible) return false;
+  if (isAdFree() || !await initialize() || bannerVisible) return false;
   try {
     await AdMob.showBanner({
       adId: IDS.banner,
@@ -55,7 +73,10 @@ async function showBanner() {
 async function showRewarded() {
   if (!await initialize()) throw new Error('Rewarded ads are available in the Android app only.');
   await AdMob.prepareRewardVideoAd({ adId: IDS.rewarded, isTesting: TEST_ADS });
-  return AdMob.showRewardVideoAd();
+  const reward = await AdMob.showRewardVideoAd();
+  localStorage.setItem(AD_FREE_KEY, String(Date.now() + 30 * 60 * 1000));
+  await hideBanner();
+  return reward;
 }
 
 window.KAAMKIT_ADMOB = { initialize, showBanner, showRewarded, isNative: Capacitor.isNativePlatform() };
