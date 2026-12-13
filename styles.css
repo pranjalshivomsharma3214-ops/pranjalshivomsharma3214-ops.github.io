@@ -30,3 +30,6 @@ body[data-theme="midnight"] .tool-card{background:linear-gradient(145deg,#112638
 .ad-slot-native{min-height:90px;display:flex;align-items:center;justify-content:center;overflow:hidden}.sticky-ad.adsterra-sticky{display:flex;align-items:center;justify-content:center;min-height:60px;padding:5px;overflow:hidden}.sticky-ad.adsterra-sticky iframe{max-width:100%}body{padding-bottom:65px}
 
 .ad-slot-native{min-height:100px;display:flex;align-items:center;justify-content:center;overflow:hidden}.sticky-ad.adsterra-sticky{display:flex;align-items:center;justify-content:center;min-height:60px;padding:5px;overflow:hidden}.sticky-ad.adsterra-sticky iframe{max-width:100%;border:0}body{padding-bottom:65px}
+
+/* Dedicated, distraction-free tool screen */
+.shell.tool-mode{max-width:820px;min-height:calc(100vh - 76px);padding-top:18px}.shell.tool-mode .workspace{margin-top:0;min-height:65vh}.shell.tool-mode .tool-panel{max-width:680px;margin:0 auto}.shell.tool-mode #nativeAd{margin:4px auto 22px;max-width:640px;min-height:0;border:0;padding:0}.shell.tool-mode .back{position:sticky;top:84px;z-index:10;margin-bottom:18px}@media(max-width:760px){.shell.tool-mode{padding:10px 12px 90px}.shell.tool-mode .workspace{padding:16px;border-radius:16px}.shell.tool-mode .back{top:82px}}
