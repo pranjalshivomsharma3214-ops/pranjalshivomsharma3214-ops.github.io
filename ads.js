@@ -5,8 +5,8 @@
 window.KAAMKIT_ADS = { adsenseClient: "", bannerSlot: "", videoVastTag: "" };
 (function () {
   const cfg = window.KAAMKIT_ADS;
-  const validClient = /^ca-pub-\\d{16}$/.test(cfg.adsenseClient || "");
-  if (validClient && /^\\d+$/.test(cfg.bannerSlot || "")) {
+  const validClient = /^ca-pub-\d{16}$/.test(cfg.adsenseClient || "");
+  if (validClient && /^\d+$/.test(cfg.bannerSlot || "")) {
     const script = document.createElement("script");
     script.async = true;
     script.crossOrigin = "anonymous";
@@ -19,7 +19,7 @@ window.KAAMKIT_ADS = { adsenseClient: "", bannerSlot: "", videoVastTag: "" };
       try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) { slot.hidden = true; }
     }
   }
-  if (cfg.videoVastTag && /^https:\\/\\//i.test(cfg.videoVastTag)) {
+  if (cfg.videoVastTag && /^https:\/\/i.test(cfg.videoVastTag)) {
     const host = document.getElementById("inlineAd");
     if (host) {
       host.hidden = false;
